@@ -1,40 +1,5 @@
 /* =========================================
-   Audience state (persona switcher)
-   ========================================= */
-const AUDIENCE_KEY = "kvpAudience"; // "civilian" | "military" | null (= "all")
-let currentAudience = localStorage.getItem(AUDIENCE_KEY) || null;
-
-function setAudience(value) {
-    currentAudience = value === "all" ? null : value;
-    if (currentAudience) {
-        localStorage.setItem(AUDIENCE_KEY, currentAudience);
-    } else {
-        localStorage.removeItem(AUDIENCE_KEY);
-    }
-    applyAudienceUI();
-}
-
-function applyAudienceUI() {
-    document.querySelectorAll(".persona-card").forEach(card => {
-        card.classList.toggle("active", card.dataset.setAudience === currentAudience);
-    });
-
-    renderRoadmap();
-    renderChecklist();
-    renderFAQ();
-    updateCopy();
-    if (currentAudience) animateFacts();
-}
-
-function initAudienceSwitcher() {
-    document.querySelectorAll("[data-set-audience]").forEach(el => {
-        el.addEventListener("click", () => setAudience(el.dataset.setAudience));
-    });
-    applyAudienceUI();
-}
-
-/* =========================================
-   Facts strip count-up animation (runs once a status is chosen)
+   Facts strip count-up animation (runs once on page load)
    ========================================= */
 function formatFactNumber(n) {
     return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
@@ -86,101 +51,27 @@ function animateFacts() {
     });
 }
 
-// Text that changes depending on chosen audience
-function updateCopy() {
-    const roadmapLead = document.getElementById("roadmap-lead");
-    const faqLead = document.getElementById("faq-lead");
-    const checklistTitle = document.getElementById("checklist-title");
-    const checklistDesc = document.getElementById("checklist-desc");
-    const checklistCopyReqs = document.getElementById("checklist-copy-reqs");
-    const printDocTitle = document.getElementById("print-doc-title");
-    const timelineLead = document.getElementById("timeline-lead");
-    const timelineFinalDesc = document.getElementById("timeline-final-desc");
-
-    if (currentAudience === "civilian") {
-        roadmapLead.innerHTML = "Ваш план як цивільного громадянина - від документів до зарахування (<a href=\"#faq-civilian-algorithm\" class=\"step-link\">детально тут</a>).";
-        faqLead.textContent = "Питання, які стосуються саме вас як цивільного вступника.";
-        checklistTitle.textContent = "Перелік документів для особової справи (тільки для цивільних громадян)";
-        checklistDesc.textContent = "Позначте документи, які вже підготували, та роздрукуйте перелік для відправки в інститут після отримання довідки ВЛК.";
-        checklistCopyReqs.style.display = "";
-        printDocTitle.textContent = "Список документів, які надаються для особової справи";
-        timelineLead.textContent = "Ваш графік навчання.";
-        timelineFinalDesc.textContent = "Складання випускного екзамену та Військової присяги на вірність українському народові.";
-    } else if (currentAudience === "military") {
-        roadmapLead.innerHTML = "Ваш план як військовослужбовця - рапорт з дозволом командира є вашою підставою для вступу (<a href=\"#faq-military-algorithm\" class=\"step-link\">детально тут</a>).";
-        faqLead.textContent = "Питання, які стосуються саме вас як військовослужбовця.";
-        checklistTitle.textContent = "Перелік документів для військовослужбовця";
-        checklistDesc.textContent = "Це весь пакет документів, який вам потрібен для вступу.";
-        checklistCopyReqs.style.display = "";
-        printDocTitle.textContent = "Список документів військовослужбовця для вступу";
-        timelineLead.textContent = "Ваш графік навчання.";
-        timelineFinalDesc.textContent = "Складання випускного екзамену.";
-    } else {
-        roadmapLead.textContent = "Оберіть статус вище, щоб побачити персональний покроковий план. Нижче показані обидва варіанти поруч.";
-        faqLead.textContent = "Показані всі питання - і спільні, і для цивільних, і для військовослужбовців.";
-        checklistTitle.textContent = "Перелік документів вступника";
-        checklistDesc.textContent = "Оберіть статус вище, щоб побачити саме ваш перелік. Нижче показано обидва варіанти.";
-        checklistCopyReqs.style.display = "";
-        printDocTitle.textContent = "Список документів, які надаються для особової справи";
-        timelineLead.textContent = "Однаковий для всіх вступників, незалежно від статусу.";
-        timelineFinalDesc.textContent = "Іспит складають усі. Присягу - лише ті випускники, які її не складали.";
-    }
-}
-
 /* =========================================
    Roadmap data & rendering
    ========================================= */
-const roadmapCivilian = [
+const roadmapSteps = [
     { title: "Зробіть фото документів", text: "Паспорт, довідка ІПН, довідка про реєстрацію місця проживання, військово-обліковий документ, диплом, власноруч написана заява." },
     { title: "Вставте всі фото в один файл .docx", text: "Назва файлу: ПІБ_дата_народження.docx (наприклад, Коваленко_Степан_Петрович_12051985.docx)." },
     { title: "Реєстрація на сайті вступу", text: "Оберіть ВОС і прикріпіть створений файл.", link: { href: "https://sites.google.com/view/kvpzvi/", text: "сайт вступу" } },
     { title: "Психологічне тестування", text: "Три методики онлайн на сайті інституту." },
     { title: "Тест «Захист України»", text: "Тільки для тих, у кого немає досвіду служби." },
-    { title: "ВЛК за направленням", text: "Направлення на ВЛК прийде Новою поштою разом з контрактами.", faq: "faq-vlk-1", link: { href: "https://drive.google.com/file/d/1fpKGmA_ftcMRENMNiIEcolr5iVj8Au7a/view?usp=drive_link", text: "зразок заповнення контракту" } },
-    { title: "Контракти та повний пакет документів", text: "Заповніть 2 примірники контракту (<a href=\"https://drive.google.com/file/d/1fpKGmA_ftcMRENMNiIEcolr5iVj8Au7a/view?usp=drive_link\" class=\"step-link\" target=\"_blank\" rel=\"noopener\">зразок</a>) й надішліть <a href=\"#checklist-title\" class=\"step-link\">повний перелік документів</a>.", faq: "faq-docs-civilian" },
+    { title: "ВЛК за направленням", text: "Направлення на ВЛК прийде Новою поштою разом з контрактами.", link: { href: "https://drive.google.com/file/d/1fpKGmA_ftcMRENMNiIEcolr5iVj8Au7a/view?usp=drive_link", text: "зразок заповнення контракту" } },
+    { title: "Контракти та повний пакет документів", text: "Заповніть 2 примірники контракту (<a href=\"https://drive.google.com/file/d/1fpKGmA_ftcMRENMNiIEcolr5iVj8Au7a/view?usp=drive_link\" class=\"step-link\" target=\"_blank\" rel=\"noopener\">зразок</a>) й надішліть <a href=\"#checklist-title\" class=\"step-link\">повний перелік документів</a>." },
     { title: "Зарахування та оплата", text: "Оплатіть <a href=\"#faq-10\" class=\"step-link\">вартість навчання</a> протягом двох тижнів після наказу про зарахування." }
-];
-
-const roadmapMilitary = [
-    { title: "Рапорт командиру частини", text: "Напишіть рапорт за зразком, зареєструйте його та отримайте резолюцію-дозвіл на навчання. Сфотографуйте рапорт з дозволом.", link: { href: "https://drive.google.com/file/d/1LXUsQayZomRSRa2Fzpyzhj5UBUxBMrla/view", text: "зразок рапорту" } },
-    { title: "Заява, військовий квиток, диплом", text: "Власноруч напишіть заяву на ім'я голови відбіркової комісії, сфотографуйте військовий квиток і диплом (або довідку з університету, що ви студент).", link: { href: "https://drive.google.com/file/d/15nOhUpsjAf81dUS7xF75c2ZgN5Jlo5-z/view?usp=sharing", text: "зразок заяви" } },
-    { title: "Вставте всі фото в один файл .docx", text: "Назва файлу: ПІБ_дата_народження.docx (наприклад, Коваленко_Степан_Петрович_12051985.docx)." },
-    { title: "Реєстрація на сайті вступу", text: "Оберіть ВОС і прикріпіть створений файл.", link: { href: "https://sites.google.com/view/kvpzvi/", text: "сайт вступу" } },
-    { title: "Психологічне тестування", text: "Три методики онлайн." },
-    { title: "Контракт Новою поштою", text: "Отримайте 2 примірники контракту, заповніть і надішліть разом із заявою та копіями документів.", link: { href: "https://drive.google.com/file/d/1fpKGmA_ftcMRENMNiIEcolr5iVj8Au7a/view?usp=drive_link", text: "зразок заповнення контракта" } },
-    { title: "Зарахування та оплата", text: "Оплатіть <a href=\"#faq-payment-military\" class=\"step-link\">вартість навчання</a> протягом двох тижнів після наказу про зарахування." }
-];
-
-const roadmapCommon = [
-    { title: "Підготовка документів", text: "Пакет документів залежить від статусу - див. ваш план вище після вибору статусу." },
-    { title: "Реєстрація", text: "Пройдіть реєстрацію на сайті вступу, оберіть ВОС.", link: { href: "https://sites.google.com/view/kvpzvi/", text: "сайт вступу" } },
-    { title: "Психологічне тестування", text: "Три методики онлайн на сайті інституту." },
-    { title: "Тест «Захист України»", text: "Тільки для тих, хто не має досвіду служби (цивільні без досвіду)." },
-    { title: "ВЛК (тільки цивільним)", text: "Військовослужбовцям проходити не потрібно." },
-    { title: "Надсилання документів", text: "Контракт та інші документи - на відділення Нової пошти №10 у Житомирі.", link: { href: "https://drive.google.com/file/d/1fpKGmA_ftcMRENMNiIEcolr5iVj8Au7a/view?usp=drive_link", text: "зразок заповнення контракту" } },
-    { title: "Зарахування та оплата", text: "Оплата 44 800 грн протягом двох тижнів після наказу про зарахування." }
 ];
 
 function renderRoadmap() {
     const grid = document.getElementById("roadmap-grid");
-    const title = document.getElementById("roadmap-title");
     grid.innerHTML = "";
 
-    let steps, accentClass;
-    if (currentAudience === "civilian") {
-        steps = roadmapCivilian; accentClass = "card-civilian";
-        title.textContent = "Ваші кроки вступу (цивільний громадянин)";
-    } else if (currentAudience === "military") {
-        steps = roadmapMilitary; accentClass = "card-military";
-        title.textContent = "Ваші кроки вступу (військовослужбовець)";
-    } else {
-        steps = roadmapCommon; accentClass = "";
-        title.textContent = "Загальні кроки вступу";
-    }
-
-    steps.forEach((step, i) => {
+    roadmapSteps.forEach((step, i) => {
         const card = document.createElement("div");
-        card.className = "roadmap-card" + (accentClass ? " " + accentClass : "");
+        card.className = "roadmap-card";
         const linkHtml = step.link ? ` <a href="${step.link.href}" class="step-link" target="_blank" rel="noopener">${step.link.text}</a>` : "";
         card.innerHTML = `
             <div class="roadmap-step">${i + 1}</div>
@@ -196,7 +87,7 @@ function renderRoadmap() {
 /* =========================================
    Checklist data & rendering
    ========================================= */
-const checklistCivilian = [
+const checklistItems = [
     { id: "doc-application", text: "Заява на вступ на навчання за цією програмою підготовки офіцерів (написана власноруч) - <strong>1 шт.</strong>" },
     { id: "doc-passport", text: "Ксерокопія паспорта (1, 2 стор.) або ID-картка з двох сторін - <strong>2 шт.</strong>" },
     { id: "doc-registration", text: "Довідка про місце реєстрації - <strong>2 шт.</strong>" },
@@ -215,37 +106,11 @@ const checklistCivilian = [
     { id: "doc-family-certs", text: "Копії: свідоцтва про шлюб, свідоцтв про народження дітей - <strong>по 1 шт.</strong> (за наявності)" }
 ];
 
-const checklistMilitary = [
-    { id: "mil-doc-report", text: "Рапорт на ім'я командира військової частини з резолюцією-дозволом на навчання (фото) - <strong>1 компл.</strong>" },
-    { id: "mil-doc-application", text: "Заява на вступ на ім'я голови відбіркової комісії, написана власноруч (фото) - <strong>1 шт.</strong>" },
-    { id: "mil-doc-military-id", text: "Фото військового квитка (сторінки з фото, частиною, посадою, званням) - <strong>1 шт.</strong>" },
-    { id: "mil-doc-diploma", text: "Фото диплома про вищу освіту або довідки з університету, що ви студент (якщо ще навчаєтесь) - <strong>1 шт.</strong>" },
-    { id: "mil-doc-contract", text: "Контракт про навчання на військовій кафедрі (надійде Новою поштою, заповнити за <a href=\"https://drive.google.com/file/d/1fpKGmA_ftcMRENMNiIEcolr5iVj8Au7a/view?usp=drive_link\" target=\"_blank\" rel=\"noopener\">зразком</a>) - <strong>2 прим.</strong>" }
-];
-
 function renderChecklist() {
     const container = document.getElementById("checklist-items");
     container.innerHTML = "";
 
-    let items;
-    if (currentAudience === "civilian") {
-        items = checklistCivilian;
-    } else if (currentAudience === "military") {
-        items = checklistMilitary;
-    } else {
-        items = [...checklistCivilian.map(i => ({ ...i, group: "Цивільний громадянин" })), ...checklistMilitary.map(i => ({ ...i, group: "Військовослужбовець" }))];
-    }
-
-    let lastGroup = null;
-    items.forEach(item => {
-        if (item.group && item.group !== lastGroup) {
-            lastGroup = item.group;
-            const heading = document.createElement("div");
-            heading.style.cssText = "font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color: var(--color-gold-light); margin-top: 8px;";
-            heading.textContent = lastGroup;
-            container.appendChild(heading);
-        }
-
+    checklistItems.forEach(item => {
         const label = document.createElement("label");
         label.className = "checklist-item";
         label.innerHTML = `
@@ -273,13 +138,12 @@ function initChecklistState() {
 }
 
 /* =========================================
-   FAQ data (audience: "all" | "civilian" | "military")
+   FAQ data
    ========================================= */
 const faqData = [
     {
         id: "faq-vos-list",
         category: "general",
-        audience: "all",
         question: "За якими військово-обліковими спеціальностями проводиться підготовка?",
         answer: `<p>Підготовка офіцерів здійснюється за такими військово-обліковими спеціальностями (ВОС):</p>
         <table class="faq-vos-table">
@@ -296,55 +160,20 @@ const faqData = [
     {
         id: "faq-1",
         category: "general",
-        audience: "all",
         question: "Хто саме має право вступати на кафедру військової підготовки (з 4-х місячним терміном підготовки)?",
         answer: `<p>Вступити на військову кафедру ЖВІ ім. С. П. Корольова за програмою підготовки офіцерів запасу мають право:</p>
         <ul>
-            <li><strong>Громадяни України</strong> (як чоловічої, так і жіночої статі);</li>
-            <li><strong>Цивільні громадяни</strong>, які вже мають вищу освіту ступеня не нижче бакалавра, <strong>військовослужбовці</strong>, які мають або здобувають вищу освіту ступеня не нижче бакалавра;</li>
+            <li><strong>Громадяни України</strong> (як чоловічої, так і жіночої статі), які вже мають вищу освіту ступеня не нижче бакалавра;</li>
             <li>Придатні до військової служби за станом здоров'я та морально-діловими якостями;</li>
             <li>Віком <strong>до 60 років</strong> на момент отримання первинного офіцерського звання.</li>
-        </ul>`
-    },
-    {
-        id: "faq-3",
-        category: "general",
-        audience: "military",
-        question: "Чи можуть чинні військовослужбовці проходити підготовку за цією програмою?",
-        answer: `<p><strong>Так, це можливо.</strong> Військовослужбовці Збройних Сил України та інших військових формувань мають право навчатися за програмою підготовки офіцерів запасу за умови отримання <strong>письмового дозволу командира військової частини</strong> (рапорт).</p>
-        <p>Після успішного завершення навчання видаються сертифікати <strong>L1A</strong> (базовий курс) та <strong>L1B</strong> (фаховий курс), що засвідчують отримання професійної військової освіти офіцера тактичного рівня за обраною ВОС і дають підставу для призначення на офіцерську посаду з присвоєнням відповідного військового звання.</p>`
-    },
-    {
-        id: "faq-military-algorithm",
-        category: "general",
-        audience: "military",
-        question: "Повний алгоритм дій для військовослужбовця",
-        answer: `<p>Для вступу на навчання чинним військовослужбовцям необхідно виконати такі кроки:</p>
-        <ol>
-            <li>Написати <strong>рапорт</strong> на ім'я командира своєї військової частини відповідно до <a href="https://drive.google.com/file/d/1LXUsQayZomRSRa2Fzpyzhj5UBUxBMrla/view" target="_blank" rel="noopener">зразка</a>;</li>
-            <li>Рапорт має бути зареєстрований і на ньому має бути <strong>резолюція командира</strong> з дозволом на навчання;</li>
-            <li>Зробити <strong>фото цього рапорта</strong> з дозволом командира;</li>
-            <li>Власноруч написати <strong>заяву на вступ</strong> на ім'я голови відбіркової комісії відповідно до <a href="https://drive.google.com/file/d/15nOhUpsjAf81dUS7xF75c2ZgN5Jlo5-z/view?usp=sharing" target="_blank" rel="noopener">зразка</a>;</li>
-            <li>Зробити <strong>фото цієї заяви</strong>;</li>
-            <li>Зробити <strong>фото військового квитка</strong> (сторінки з фото, військовою частиною, де проходите службу, посадою, військовим званням);</li>
-            <li>Зробити <strong>фото диплома</strong> про вищу освіту або <strong>довідки з університету</strong> що Ви є студентом, якщо ви ще навчаєтесь (бакалавр або вище);</li>
-            <li>Створити <strong>електронний документ .docx</strong> з фотографіями всіх документів (рапорт, заява, військовий квиток, диплом). Назва файлу - ПІБ_дата_народження.docx (наприклад, <code>Коваленко_Степан_Петрович_12051985.docx</code>);</li>
-            <li>Пройти <strong>реєстрацію</strong> на сайті вступу, обрати ВОС і прикріпити файл;</li>
-            <li>Пройти <strong>психологічне тестування</strong> (три методики);</li>
-            <li>Тестування <strong>«Захист України»</strong> військовослужбовцям проходити <strong>не треба</strong>;</li>
-            <li>Отримати <strong>контракт на навчання</strong> у 2-х примірниках (прийде Новою поштою);</li>
-            <li>Заповнити <strong>контракти</strong> (<a href="https://drive.google.com/file/d/1fpKGmA_ftcMRENMNiIEcolr5iVj8Au7a/view?usp=drive_link" target="_blank" rel="noopener">зразок заповнення</a>);</li>
-            <li>Відправити <strong>обидва екземпляри контракту</strong> разом із <strong>заявою на вступ</strong> і <strong>роздрукованими копіями документів</strong> (рапорт, військовий квиток, диплом) на відділення Нової пошти №10 у м. Житомирі (<a href="tel:+380672807940">067 280 79 40</a>);</li>
-            <li>Отримати <strong>підтвердження зарахування</strong> та <strong>оплатити навчання</strong> за наданими реквізитами.</li>
-        </ol>
-        <p><strong>Важливо:</strong> це весь необхідний пакет документів на цьому етапі - рапорт з дозволом командира є вашою підставою для вступу.</p>`
+        </ul>
+        <p><strong>Наразі до цієї програми зараховуються тільки цивільні громадяни України - чинні військовослужбовці на навчання не приймаються.</strong></p>`
     },
     {
         id: "faq-civilian-algorithm",
         category: "general",
-        audience: "civilian",
-        question: "Повний алгоритм дій для цивільного громадянина",
-        answer: `<p>Для вступу на навчання цивільним громадянам необхідно виконати такі кроки:</p>
+        question: "Повний алгоритм дій для вступника",
+        answer: `<p>Для вступу на навчання необхідно виконати такі кроки:</p>
         <ol>
             <li>Зробіть <strong>фото документів</strong>: паспорта, довідки про присвоєння РНОКПП (ІПН), витягу з реєстру про реєстрацію місця проживання, військово-облікового документа, диплома про вищу освіту та <a href="https://drive.google.com/file/d/1Yym-JCw6i1rxdT6noPYb9gsBlGHCcDkY/view?usp=sharing" target="_blank" rel="noopener">заяви</a> на вступ, написаної від руки;</li>
             <li>Створити <strong>електронний документ .docx</strong> з фотографіями всіх документів (паспорт, код, реєстрація, військово-обліковий документ, диплом, заява). Назва файлу - ПІБ_дата_народження.docx (наприклад, <code>Коваленко_Степан_Петрович_12051985.docx</code>);</li>
@@ -360,25 +189,14 @@ const faqData = [
     {
         id: "faq-combine-civilian",
         category: "education",
-        audience: "civilian",
         question: "Чи можна поєднувати навчання на військовій кафедрі з роботою?",
         answer: `<p><strong>Так.</strong> Навчання проходить за змішаною формою, тому може бути поєднане з роботою.</p>
         <p>Дистанційна частина відбувається у зручному для вас режимі: конкретний час не встановлюється, є лише дедлайни звітності.</p>
         <p>На навчальний збір вас викликає начальник вашого ТЦК та СП своїм наказом за нашим поданням. <strong>Брати відпустку за власний рахунок або за графіком не потрібно.</strong> Відповідно до Закону України «Про військовий обов'язок і військову службу» (ч. 3 ст. 29) та КЗпП (ч. 2 ст. 119), на час збору за вами зберігається посада і середня заробітна плата.</p>`
     },
     {
-        id: "faq-combine-military",
-        category: "education",
-        audience: "military",
-        question: "Чи можна поєднувати навчання на військовій кафедрі зі службою?",
-        answer: `<p><strong>Так.</strong> Навчання проходить за змішаною формою, тому може бути поєднане зі службою.</p>
-        <p>Дистанційна частина відбувається у зручному для вас режимі: конкретний час не встановлюється, є лише дедлайни звітності.</p>
-        <p>На навчальний збір вас відряджає командир вашої частини своїм наказом за нашим поданням.</p>`
-    },
-    {
         id: "faq-rank-civilian",
         category: "oath",
-        audience: "civilian",
         question: "Яке звання присвоюється після завершення та чи обов'язково йти служити?",
         answer: `<p>Після завершення курсу, складання випускного іспиту та Військової присяги на вірність українському народові присвоюється первинне офіцерське звання - <strong>молодший лейтенант запасу</strong>.</p>
         <p>Служба після закінчення кафедри <strong>не є обов'язковою</strong>: можна за бажанням піти на контрактну службу на офіцерській посаді в ЗСУ, СБУ, Нацгвардію, ДПСУ, Національну поліцію (у будь-яке силове відомство України) або працювати на цивільних посадах. Якщо на момент присвоєння звання діє відстрочка або бронювання, вони продовжують діяти.</p>`
@@ -386,22 +204,13 @@ const faqData = [
     {
         id: "faq-10",
         category: "payment",
-        audience: "civilian",
         question: "Чи є навчання на військовій кафедрі безкоштовним (бюджет)?",
         answer: `<p><strong>Ні.</strong> Навчання здійснюється на платній основі за контрактом. Вартість - <strong>44 800 грн за всю програму підготовки</strong>.</p>
         <p>Вартість покриває проживання, харчування, спорядження та медичне забезпечення під час навчального збору. Окремо вступник забезпечує лише власну польову форму одягу («піксель» ЗСУ), з якою необхідно прибути на збір.</p>`
     },
     {
-        id: "faq-payment-military",
-        category: "payment",
-        audience: "military",
-        question: "Чи є навчання на військовій кафедрі безкоштовним (бюджет)?",
-        answer: `<p><strong>Ні.</strong> Навчання здійснюється на платній основі за контрактом. Вартість - <strong>44 800 грн за всю програму підготовки</strong>.</p>`
-    },
-    {
         id: "faq-10b",
         category: "payment",
-        audience: "all",
         question: "Коли і в які строки потрібно сплатити за навчання?",
         answer: `<p>Оплата вноситься протягом <strong>двох тижнів</strong> після видання наказу начальника Військового інституту про зарахування на навчання.</p>
         <p>Реквізити для оплати надає інститут разом із повідомленням про зарахування.</p>`
@@ -409,7 +218,6 @@ const faqData = [
     {
         id: "faq-9",
         category: "education",
-        audience: "all",
         question: "Скільки триває навчання та в якій формі воно організоване?",
         answer: `<p>Навчання за інтенсивним курсом триває <strong>4 місяці</strong> у змішаній формі (дистанційно + очно).</p>
         <p>Точні етапи та формат кожного з них - у розділі «<a href="#timeline-section" class="step-link">Графік навчального процесу</a>» вище на цій сторінці.</p>`
@@ -417,7 +225,6 @@ const faqData = [
     {
         id: "faq-6",
         category: "documents",
-        audience: "all",
         question: "До якого числа приймаються заяви та документи на вступ?",
         answer: `<p>Набір триває, подання документів і тестування здійснюються онлайн. Завершення прийому документів - <strong>20 серпня</strong>. Початок навчання - <strong>1 вересня</strong>.</p>
         <p>Рекомендуємо реєструватися та проходити тестування якомога раніше, щоб мати запас часу на всі наступні кроки вашого плану вступу.</p>`
@@ -425,14 +232,12 @@ const faqData = [
     {
         id: "faq-2",
         category: "general",
-        audience: "all",
         question: "Чи можуть жінки проходити військову підготовку на кафедрі?",
         answer: `<p><strong>Так, звичайно.</strong> Громадянки України залучаються до військової підготовки на рівних правах із чоловіками. Усі вимоги щодо вступу та навчання однакові для всіх кандидатів незалежно від статі.</p>`
     },
     {
         id: "faq-4",
         category: "general",
-        audience: "all",
         question: "Як проходить конкурсний відбір і які тести потрібно скласти?",
         answer: `<p>Конкурсний відбір проводиться дистанційно (онлайн) і включає:</p>
         <ol>
@@ -444,7 +249,6 @@ const faqData = [
     {
         id: "faq-docs-civilian",
         category: "documents",
-        audience: "civilian",
         question: "Які документи та копії потрібно підготувати для формування особової справи?",
         answer: `<p>Для формування особової справи (для присвоєння звання наказом Міністра оборони України) потрібні:</p>
         <p><strong>Загальні вимоги до копій:</strong> формат <strong>А4</strong>, <strong>портретна</strong> орієнтація, друк з одного боку. Поля: <strong>ліве - 30 мм</strong>, верхнє і нижнє - 15 мм, праве - 10 мм або більше. Документи розташовуються <strong>вертикально</strong>. Сам документ на копії повинен бути рівним (не зігнутим). Фон навкруги документа має бути білим. Не розташовуйте декілька різних документів на одному аркуші. Усі записи мають бути читабельними.</p>
@@ -471,7 +275,6 @@ const faqData = [
     {
         id: "faq-vlk-1",
         category: "vlk",
-        audience: "civilian",
         question: "Як проходить військово-лікарська комісія (ВЛК) і де отримати направлення?",
         answer: `<p>Процедура проходження медичної комісії:</p>
         <ol>
@@ -487,14 +290,12 @@ const faqData = [
     {
         id: "faq-8",
         category: "vlk",
-        audience: "civilian",
         question: "Чи можна пройти ВЛК у приватній клініці?",
         answer: `<p><strong>Ні, не можна.</strong> Придатність до військової служби або навчання на кафедрі визначається виключно військово-лікарськими комісіями при ТЦК та СП. ТЦК не затверджує результати приватних клінік, проте аналізи з приватних лабораторій можна пред'явити лікарям ВЛК.</p>`
     },
     {
         id: "faq-8b",
         category: "vlk",
-        audience: "civilian",
         question: "Який строк дії висновку військово-лікарської комісії?",
         answer: `<p>У воєнний час строк дії висновку ВЛК для військовозобов'язаних - <strong>один рік</strong>. Дата проходження та висновок зазначені у військово-обліковому документі в застосунку «Резерв+».</p>
         <p><strong>Важливо:</strong> якщо від дати проходження ВЛК до орієнтовного строку присвоєння звання минає більше 12 місяців, ВЛК потрібно пройти повторно за направленням кафедри.</p>`
@@ -502,14 +303,12 @@ const faqData = [
     {
         id: "faq-10c",
         category: "payment",
-        audience: "all",
         question: "Чи повертаються кошти, якщо я припиню навчання або буду відрахований?",
         answer: `<p><strong>Ні.</strong> У разі відрахування за академічну заборгованість або добровільного припинення навчання кошти не повертаються. Ці умови передбачені контрактом на навчання.</p>`
     },
     {
         id: "faq-11b",
         category: "education",
-        audience: "all",
         question: "Що буде, якщо я не складу залік або модульний контроль?",
         answer: `<p>Незакриття звітності (заліку, модульного контролю, екзамену) вважається <strong>академічною заборгованістю</strong> і може бути причиною відрахування з програми.</p>
         <p>Але, звичайно, викладачі за профілями підготовки завжди готові враховувати об'єктивні життєві і воєнні проблеми, коригувати графіки звітності у межах суворої відповідності програмі підготовки.</p>
@@ -518,47 +317,27 @@ const faqData = [
     {
         id: "faq-contract-civilian",
         category: "payment",
-        audience: "civilian",
         question: "Звідки взяти бланк контракту і як його подати?",
         answer: `<p>Бланк контракту буде надіслано Вам Новою поштою разом із направленням на ВЛК. Контракт заповнюється у <strong>двох примірниках</strong> і надсилається в інститут Новою поштою разом із іншими документами, вказаними у вашому чек-листі на цьому сайті.</p>
         <p><a href="https://drive.google.com/file/d/1fpKGmA_ftcMRENMNiIEcolr5iVj8Au7a/view?usp=drive_link" target="_blank" rel="noopener">Зразок заповнення контракту</a></p>`
     },
     {
-        id: "faq-contract-military",
-        category: "payment",
-        audience: "military",
-        question: "Звідки взяти бланк контракту і як його подати?",
-        answer: `<p>Бланк контракту надсилається вам окремо Новою поштою. Контракт заповнюється у <strong>двох примірниках</strong> і надсилається в інститут разом із іншими документами, вказаними у вашому чек-листі на цьому сайті.</p>
-        <p><a href="https://drive.google.com/file/d/1fpKGmA_ftcMRENMNiIEcolr5iVj8Au7a/view?usp=drive_link" target="_blank" rel="noopener">Зразок заповнення контракту</a></p>`
-    },
-    {
         id: "faq-gathering-civilian",
         category: "oath",
-        audience: "civilian",
         question: "Що таке навчальний збір і коли він проводиться?",
         answer: `<p><strong>Навчальний збір</strong> - практичний завершальний етап навчання. Слухачі перебувають на казарменому чи табірному становищі, проходять вогневу підготовку з бойовими стрільбами на полігоні, вивчають техніку, відпрацьовують тактичні прийоми у польових умовах і готуються до випускних іспитів.</p>
         <p>Учасники безкоштовно забезпечуються проживанням, триразовим харчуванням, медичним обслуговуванням, засобами індивідуального захисту, зброєю та технічним приладдям.</p>
         <p><strong>Важливо:</strong> на збір Вас буде викликати Ваш воєнком своїм наказом (там де Ви перебуваєте на обліку). Відповідно до законодавства України, керівник підприємства (незалежно від форми власності) зобов'язаний відрядити Вас на цей збір і зберегти за Вами середню заробітну плату на період проведення збору. Необхідно прибути з власною сезонною польовою формою одягу («піксель» ЗСУ).</p>`
     },
     {
-        id: "faq-gathering-military",
-        category: "oath",
-        audience: "military",
-        question: "Що таке навчальний збір і коли він проводиться?",
-        answer: `<p><strong>Навчальний збір</strong> - практичний завершальний етап навчання. Слухачі перебувають на казарменому чи табірному становищі, проходять вогневу підготовку з бойовими стрільбами на полігоні, вивчають техніку, відпрацьовують тактичні прийоми у польових умовах і готуються до випускних іспитів.</p>
-        <p><strong>Важливо:</strong> на збір необхідно прибути з власною сезонною польовою формою одягу («піксель» ЗСУ) і продовольчим атестатом.</p>`
-    },
-    {
         id: "faq-14",
         category: "general",
-        audience: "civilian",
         question: "Чи дає навчання на кафедрі відстрочку від мобілізації?",
         answer: `<p><strong>Ні.</strong> Сам факт навчання на кафедрі не є підставою для відстрочки від мобілізації відповідно до Закону України «Про мобілізаційну підготовку та мобілізацію».</p>`
     },
     {
         id: "faq-15",
         category: "general",
-        audience: "civilian",
         question: "Чи можуть мобілізувати під час навчання або після присвоєння звання?",
         answer: `<p>Статус офіцера запасу не звільняє від військового обов'язку. Після зарахування в запас особа перебуває на військовому обліку і може бути призвана за мобілізацією на загальних підставах, <strong>вже як офіцер</strong>.</p>
         <p>Виняток - жінки: вони не підлягають призову за мобілізацією і можуть служити виключно за власним бажанням на контрактній основі.</p>`
@@ -566,7 +345,6 @@ const faqData = [
     {
         id: "faq-16",
         category: "documents",
-        audience: "all",
         question: "На яку адресу надсилати документи для кафедри?",
         answer: `<p>Документи надсилайте поштою:</p>
         <ul>
@@ -596,49 +374,31 @@ const printDatePlaceholder = document.getElementById("print-date-placeholder");
 let currentCategory = "all";
 let searchQuery = "";
 
-const AUDIENCE_BADGE = {
-    all: '<span class="audience-badge badge-all">Спільне</span>',
-    civilian: '<span class="audience-badge badge-civilian">Цивільним</span>',
-    military: '<span class="audience-badge badge-military">Військовим</span>'
-};
-
 // Initialize App
 document.addEventListener("DOMContentLoaded", () => {
-    initAudienceSwitcher();
+    renderRoadmap();
+    renderChecklist();
+    renderFAQ();
+    animateFacts();
     initTabs();
     initSearch();
     initPrint();
     generateFAQSchema();
     initBackToTop();
     handleHashLinks();
-    updateVlkTabVisibility();
 });
 
-// Hide the VLK category tab entirely when it has no items for the current audience
-function updateVlkTabVisibility() {
-    const vlkTab = categoryTabsContainer.querySelector('[data-category="vlk"]');
-    if (!vlkTab) return;
-    const hasVlkItems = faqData.some(item => item.category === "vlk" && (item.audience === "all" || item.audience === currentAudience || currentAudience === null));
-    vlkTab.style.display = hasVlkItems ? "" : "none";
-    if (!hasVlkItems && currentCategory === "vlk") {
-        currentCategory = "all";
-        categoryTabsContainer.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.category === "all"));
-    }
-}
-
-// Render FAQ items based on audience, search and category filters
+// Render FAQ items based on search and category filters
 function renderFAQ() {
     faqListContainer.innerHTML = "";
-    updateVlkTabVisibility();
 
     const filteredData = faqData.filter(item => {
-        const matchesAudience = currentAudience === null || item.audience === "all" || item.audience === currentAudience;
         const matchesCategory = currentCategory === "all" || item.category === currentCategory;
         const matchesSearch = searchQuery === "" ||
             item.question.toLowerCase().includes(searchQuery.toLowerCase()) ||
             item.answer.toLowerCase().includes(searchQuery.toLowerCase());
 
-        return matchesAudience && matchesCategory && matchesSearch;
+        return matchesCategory && matchesSearch;
     });
 
     if (filteredData.length === 0) {
@@ -653,13 +413,7 @@ function renderFAQ() {
 
     filteredData.forEach(item => {
         const faqItem = document.createElement("div");
-        let accentClass = "";
-        if (item.id === "faq-military-algorithm") {
-            accentClass = " faq-item-accented";
-        } else if (item.id === "faq-civilian-algorithm") {
-            accentClass = " faq-item-accented-olive";
-        }
-        faqItem.className = "faq-item" + accentClass;
+        faqItem.className = "faq-item" + (item.id === "faq-civilian-algorithm" ? " faq-item-accented-olive" : "");
         faqItem.id = item.id;
 
         let questionText = item.question;
@@ -670,8 +424,6 @@ function renderFAQ() {
             answerText = highlightText(answerText, searchQuery);
         }
 
-        const badge = currentAudience === null ? (AUDIENCE_BADGE[item.audience] || "") : "";
-
         faqItem.innerHTML = `
             <button class="faq-question-btn" aria-expanded="false">
                 <span class="faq-question-top">
@@ -680,7 +432,6 @@ function renderFAQ() {
                         <polyline points="6 9 12 15 18 9"></polyline>
                     </svg>
                 </span>
-                ${badge ? `<span>${badge}</span>` : ""}
             </button>
             <div class="faq-answer-wrapper">
                 <div class="faq-answer-content">
