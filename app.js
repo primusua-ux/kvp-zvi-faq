@@ -226,7 +226,7 @@ const faqData = [
         id: "faq-6",
         category: "documents",
         question: "До якого числа приймаються заяви та документи на вступ?",
-        answer: `<p>Набір триває, подання документів і тестування здійснюються онлайн. Завершення прийому документів - <strong>20 серпня</strong>. Початок навчання - <strong>1 вересня</strong>.</p>
+        answer: `<p>Набір триває, подання документів і тестування здійснюються онлайн. Завершення прийому документів - <strong>30 серпня</strong>. Початок навчання - <strong>1 вересня</strong>.</p>
         <p>Рекомендуємо реєструватися та проходити тестування якомога раніше, щоб мати запас часу на всі наступні кроки вашого плану вступу.</p>`
     },
     {
@@ -360,7 +360,6 @@ const faqData = [
 
 // Document Elements
 const faqListContainer = document.getElementById("faq-list");
-const categoryTabsContainer = document.getElementById("category-tabs");
 const searchInput = document.getElementById("faq-search");
 const searchClearBtn = document.getElementById("search-clear-btn");
 const noResultsState = document.getElementById("no-results");
@@ -371,7 +370,6 @@ const resetChecklistBtn = document.getElementById("btn-reset-checklist");
 const printDatePlaceholder = document.getElementById("print-date-placeholder");
 
 // App State
-let currentCategory = "all";
 let searchQuery = "";
 
 // Initialize App
@@ -380,7 +378,6 @@ document.addEventListener("DOMContentLoaded", () => {
     renderChecklist();
     renderFAQ();
     animateFacts();
-    initTabs();
     initSearch();
     initPrint();
     generateFAQSchema();
@@ -388,17 +385,14 @@ document.addEventListener("DOMContentLoaded", () => {
     handleHashLinks();
 });
 
-// Render FAQ items based on search and category filters
+// Render FAQ items based on the search filter
 function renderFAQ() {
     faqListContainer.innerHTML = "";
 
     const filteredData = faqData.filter(item => {
-        const matchesCategory = currentCategory === "all" || item.category === currentCategory;
-        const matchesSearch = searchQuery === "" ||
+        return searchQuery === "" ||
             item.question.toLowerCase().includes(searchQuery.toLowerCase()) ||
             item.answer.toLowerCase().includes(searchQuery.toLowerCase());
-
-        return matchesCategory && matchesSearch;
     });
 
     if (filteredData.length === 0) {
@@ -497,18 +491,6 @@ function escapeRegExp(string) {
     return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function initTabs() {
-    const tabButtons = categoryTabsContainer.querySelectorAll(".tab-btn");
-    tabButtons.forEach(btn => {
-        btn.addEventListener("click", () => {
-            tabButtons.forEach(b => b.classList.remove("active"));
-            btn.classList.add("active");
-            currentCategory = btn.getAttribute("data-category");
-            renderFAQ();
-        });
-    });
-}
-
 function initSearch() {
     searchInput.addEventListener("input", (e) => {
         searchQuery = e.target.value.trim();
@@ -576,13 +558,6 @@ function initPrint() {
 
 function handleHashLinks() {
     const expandAndScrollTo = (targetId) => {
-        const itemData = faqData.find(item => item.id === targetId);
-        if (itemData && currentCategory !== "all" && itemData.category !== currentCategory) {
-            const tabBtn = categoryTabsContainer.querySelector(`[data-category="${itemData.category}"]`) ||
-                           categoryTabsContainer.querySelector('[data-category="all"]');
-            if (tabBtn) tabBtn.click();
-        }
-
         if (searchQuery !== "") {
             searchInput.value = "";
             searchQuery = "";

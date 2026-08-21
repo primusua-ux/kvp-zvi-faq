@@ -529,26 +529,6 @@ body {
 .faq-area .section-lead { text-align: left; margin-left: 0; }
 .faq-area .search-container { max-width: 100%; margin: 0; }
 
-.category-tabs { display: flex; flex-wrap: wrap; gap: 10px; }
-
-.tab-btn {
-    background: var(--color-bg-card);
-    border: 1px solid var(--color-border);
-    border-radius: 30px;
-    padding: 8px 16px;
-    color: var(--color-text-regular);
-    font-family: var(--font-primary);
-    font-size: 13px; font-weight: 500;
-    cursor: pointer;
-    display: flex; align-items: center; gap: 8px;
-    transition: var(--transition-smooth);
-    backdrop-filter: blur(8px);
-}
-
-.tab-btn:hover { border-color: var(--color-border-hover); color: var(--color-text-bright); background: rgba(82, 107, 74, 0.15); }
-.tab-btn.active { background: linear-gradient(135deg, var(--color-olive-medium) 0%, var(--color-olive-dark) 100%); border-color: var(--color-gold); color: var(--color-gold-light); box-shadow: 0 0 10px var(--color-gold-glow); }
-.tab-icon { width: 16px; height: 16px; stroke-width: 2px; }
-
 /* FAQ Accordion List */
 .faq-list { display: flex; flex-direction: column; gap: 16px; }
 
