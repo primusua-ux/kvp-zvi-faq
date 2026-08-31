@@ -60,8 +60,8 @@ const roadmapSteps = [
     { title: "Реєстрація на сайті вступу", text: "Оберіть ВОС і прикріпіть створений файл.", link: { href: "https://sites.google.com/view/kvpzvi/", text: "сайт вступу" } },
     { title: "Психологічне тестування", text: "Три методики онлайн на сайті інституту." },
     { title: "Тест «Захист України»", text: "Тільки для тих, у кого немає досвіду служби." },
-    { title: "ВЛК за направленням", text: "Направлення на ВЛК прийде Новою поштою разом з контрактами.", link: { href: "https://drive.google.com/file/d/1fpKGmA_ftcMRENMNiIEcolr5iVj8Au7a/view?usp=drive_link", text: "зразок заповнення контракту" } },
-    { title: "Контракти та повний пакет документів", text: "Заповніть 2 примірники контракту (<a href=\"https://drive.google.com/file/d/1fpKGmA_ftcMRENMNiIEcolr5iVj8Au7a/view?usp=drive_link\" class=\"step-link\" target=\"_blank\" rel=\"noopener\">зразок</a>) й надішліть <a href=\"#checklist-title\" class=\"step-link\">повний перелік документів</a>." },
+    { title: "ВЛК за направленням", text: "Направлення на ВЛК прийде Новою поштою разом з контрактами.", link: { href: "https://drive.google.com/file/d/1z4TMANtCpA7KpyWs1m5AKpkHT5D6JGkQ/view?usp=sharing", text: "зразок заповнення контракту" } },
+    { title: "Контракти та повний пакет документів", text: "Заповніть 2 примірники контракту (<a href=\"https://drive.google.com/file/d/1z4TMANtCpA7KpyWs1m5AKpkHT5D6JGkQ/view?usp=sharing\" class=\"step-link\" target=\"_blank\" rel=\"noopener\">зразок</a>) й надішліть <a href=\"#checklist-title\" class=\"step-link\">повний перелік документів</a>." },
     { title: "Зарахування та оплата", text: "Оплатіть <a href=\"#faq-10\" class=\"step-link\">вартість навчання</a> протягом двох тижнів після наказу про зарахування та укладання контракту." }
 ];
 
@@ -95,7 +95,7 @@ const checklistItems = [
     { id: "doc-birth-cert", text: "Копія Свідоцтва про народження - <strong>1 шт.</strong>" },
     { id: "doc-vlk-orig", text: "Довідка ВЛК (оригінал, з висновком «Придатний до військової служби» або «Придатний до служби у військових частинах забезпечення, ТЦК та СП, ВНЗ, установах, організаціях, навчальних центрах») - <strong>1 шт.</strong>" },
     { id: "doc-vlk-copy", text: "Копія довідки ВЛК - <strong>1 шт.</strong>" },
-    { id: "doc-contract", text: "Контракт про навчання на військовій кафедрі (<a href=\"https://drive.google.com/file/d/1fpKGmA_ftcMRENMNiIEcolr5iVj8Au7a/view?usp=drive_link\" target=\"_blank\" rel=\"noopener\">зразок заповнення</a>) - <strong>2 шт.</strong>" },
+    { id: "doc-contract", text: "Контракт про навчання на військовій кафедрі (<a href=\"https://drive.google.com/file/d/1z4TMANtCpA7KpyWs1m5AKpkHT5D6JGkQ/view?usp=sharing\" target=\"_blank\" rel=\"noopener\">зразок заповнення</a>) - <strong>2 шт.</strong>" },
     { id: "doc-military-record", text: "Ксерокопія військового облікового документу (приписне свідоцтво, військовий квиток, Резерв+) - <strong>1 шт.</strong>" },
     { id: "doc-photos-small", text: "Фотокартка у польовій військовій формі одягу ЗСУ (піксель, з прізвищем) 3х4 см, матові з білим кутом - <strong>6 шт.</strong>" },
     { id: "doc-photos-large", text: "Фотокартка у польовій військовій формі одягу ЗСУ (піксель, з прізвищем) 9x11 см, глянцеві - <strong>2 шт.</strong>" },
@@ -181,7 +181,7 @@ const faqData = [
             <li>Пройти <strong>психологічне тестування</strong> (три методики);</li>
             <li>Пройти <strong>тестування з предмета «Захист України»</strong> (тільки ті, у кого немає досвіду служби);</li>
             <li>Отримати <strong>направлення на ВЛК</strong> (прийде Новою поштою разом з контрактами на навчання);</li>
-            <li>Пройти <strong>ВЛК</strong> та заповнити <strong>контракти</strong> (<a href="https://drive.google.com/file/d/1fpKGmA_ftcMRENMNiIEcolr5iVj8Au7a/view?usp=drive_link" target="_blank" rel="noopener">зразок заповнення</a>);</li>
+            <li>Пройти <strong>ВЛК</strong> та заповнити <strong>контракти</strong> (<a href="https://drive.google.com/file/d/1z4TMANtCpA7KpyWs1m5AKpkHT5D6JGkQ/view?usp=sharing" target="_blank" rel="noopener">зразок заповнення</a>);</li>
             <li>Відправити <a href="#faq-docs-civilian" style="color: var(--color-gold-light); text-decoration: underline;"><strong>повний пакет документів</strong></a> для особової справи на відділення Нової пошти №10 у м. Житомирі (<a href="tel:+380672807940">067 280 79 40</a>);</li>
             <li>Отримати <strong>підтвердження зарахування</strong> та оплатити навчання за наданими реквізитами.</li>
         </ol>`
@@ -260,7 +260,7 @@ const faqData = [
             <li>Копія Свідоцтва про народження - <strong>1 примірник</strong>;</li>
             <li>Довідка ВЛК (оригінал, з висновком «Придатний до військової служби» або «Придатний до служби у військових частинах забезпечення, ТЦК та СП, ВНЗ, установах, організаціях, навчальних центрах») - <strong>1 примірник</strong>;</li>
             <li>Копія довідки ВЛК - <strong>1 примірник</strong>;</li>
-            <li>Контракт про навчання (<a href="https://drive.google.com/file/d/1fpKGmA_ftcMRENMNiIEcolr5iVj8Au7a/view?usp=drive_link" target="_blank" rel="noopener">зразок заповнення</a>) - <strong>2 примірники</strong>;</li>
+            <li>Контракт про навчання (<a href="https://drive.google.com/file/d/1z4TMANtCpA7KpyWs1m5AKpkHT5D6JGkQ/view?usp=sharing" target="_blank" rel="noopener">зразок заповнення</a>) - <strong>2 примірники</strong>;</li>
             <li>Ксерокопія військово-облікового документу (приписне свідоцтво, військовий квиток, Резерв+) - <strong>1 примірник</strong>;</li>
             <li>Фотокартка у польовій формі ЗСУ (піксель, з прізвищем) 3х4 см, матові з білим кутом - <strong>6 примірників</strong>;</li>
             <li>Фотокартка у польовій формі ЗСУ (піксель, з прізвищем) 9x11 см, глянцеві - <strong>2 примірники</strong>;</li>
@@ -319,7 +319,7 @@ const faqData = [
         category: "payment",
         question: "Звідки взяти бланк контракту і як його подати?",
         answer: `<p>Бланк контракту буде надіслано Вам Новою поштою разом із направленням на ВЛК. Контракт заповнюється у <strong>двох примірниках</strong> і надсилається в інститут Новою поштою разом із іншими документами, вказаними у вашому чек-листі на цьому сайті.</p>
-        <p><a href="https://drive.google.com/file/d/1fpKGmA_ftcMRENMNiIEcolr5iVj8Au7a/view?usp=drive_link" target="_blank" rel="noopener">Зразок заповнення контракту</a></p>`
+        <p><a href="https://drive.google.com/file/d/1z4TMANtCpA7KpyWs1m5AKpkHT5D6JGkQ/view?usp=sharing" target="_blank" rel="noopener">Зразок заповнення контракту</a></p>`
     },
     {
         id: "faq-gathering-civilian",
