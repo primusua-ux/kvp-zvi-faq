@@ -73,9 +73,9 @@ const roadmapSteps = [
         "власноруч написана заява."
     ] },
     { title: "Вставте всі фото в один файл .docx", text: "Назва файлу: ПІБ_дата_народження.docx (наприклад, Коваленко_Степан_Петрович_12051985.docx). Цей файл знадобиться на наступному етапі: Реєстрації." },
-    { title: "Реєстрація на сайті вступу", text: "Оберіть ВОС і прикріпіть створений файл.", link: { href: "https://sites.google.com/view/kvpzvi/", text: "сайт вступу" } },
-    { title: "Психологічне тестування", text: "Три методики онлайн на <a href=\"https://sites.google.com/view/kvpzvi/\" class=\"step-link\" target=\"_blank\" rel=\"noopener\">сайті вступу</a>." },
-    { title: "Тест «Захист України»", text: "Тест онлайн на <a href=\"https://sites.google.com/view/kvpzvi/\" class=\"step-link\" target=\"_blank\" rel=\"noopener\">сайті вступу</a>. Тільки для тих, у кого немає досвіду служби." },
+    { title: "Реєстрація на сайті вступу", text: "Оберіть ВОС і прикріпіть створений файл.", link: { href: "maintenance.html", text: "сайт вступу" } },
+    { title: "Психологічне тестування", text: "Три методики онлайн на <a href=\"maintenance.html\" class=\"step-link\" target=\"_blank\" rel=\"noopener\">сайті вступу</a>." },
+    { title: "Тест «Захист України»", text: "Тест онлайн на <a href=\"maintenance.html\" class=\"step-link\" target=\"_blank\" rel=\"noopener\">сайті вступу</a>. Тільки для тих, у кого немає досвіду служби." },
     { title: "Пройти ВЛК у своєму ТЦК та СП за направленням інституту", text: "Направлення на ВЛК прийде Новою поштою разом з контрактами.", link: { href: "https://drive.google.com/file/d/1z4TMANtCpA7KpyWs1m5AKpkHT5D6JGkQ/view?usp=sharing", text: "зразок заповнення контракту" } },
     { title: "Відправити в інститут повний пакет паперових документів", text: "Заповніть 2 примірники контракту (<a href=\"https://drive.google.com/file/d/1z4TMANtCpA7KpyWs1m5AKpkHT5D6JGkQ/view?usp=sharing\" class=\"step-link\" target=\"_blank\" rel=\"noopener\">зразок</a>) й надішліть <a href=\"#checklist-title\" class=\"step-link\">повний перелік документів</a>." },
     { title: "Зарахування та оплата", text: "Оплатіть <a href=\"#faq-10\" class=\"step-link\">вартість навчання</a> протягом двох тижнів після повідомлення вам, що відбувся наказ про зарахування." }
@@ -244,7 +244,7 @@ const faqData = [
         id: "faq-6",
         category: "documents",
         question: "До якого числа приймаються заяви та документи на вступ?",
-        answer: `<p>Набір триває, первинне подання електронних копій документів і тестування здійснюються онлайн на <a href="https://sites.google.com/view/kvpzvi/" class="step-link" target="_blank" rel="noopener">сайті вступу</a>. Реєстрація та проходження тестування - до <strong>1 березня</strong>. Подання паперових документів - до <strong>15 березня</strong>. Початок навчання - <strong>1 березня</strong>.</p>
+        answer: `<p>Набір триває, первинне подання електронних копій документів і тестування здійснюються онлайн на <a href="maintenance.html" class="step-link" target="_blank" rel="noopener">сайті вступу</a>. Реєстрація та проходження тестування - до <strong>1 березня</strong>. Подання паперових документів - до <strong>15 березня</strong>. Початок навчання - <strong>1 березня</strong>.</p>
         <p>Рекомендуємо реєструватися та проходити тестування якомога раніше, щоб мати запас часу на всі наступні кроки вашого плану вступу.</p>`
     },
     {
@@ -259,8 +259,8 @@ const faqData = [
         question: "Як проходить конкурсний відбір і які тести потрібно скласти?",
         answer: `<p>Конкурсний відбір проводиться дистанційно (онлайн) і включає:</p>
         <ol>
-            <li><strong>Психологічне тестування</strong> на <a href="https://sites.google.com/view/kvpzvi/" class="step-link" target="_blank" rel="noopener">сайті вступу</a> для визначення професійно-психологічної придатності до військової служби;</li>
-            <li><strong>Тест з предмета «Захист України»</strong> в онлайн-форматі на <a href="https://sites.google.com/view/kvpzvi/" class="step-link" target="_blank" rel="noopener">сайті вступу</a> (тільки для тих, хто не має досвіду служби).</li>
+            <li><strong>Психологічне тестування</strong> на <a href="maintenance.html" class="step-link" target="_blank" rel="noopener">сайті вступу</a> для визначення професійно-психологічної придатності до військової служби;</li>
+            <li><strong>Тест з предмета «Захист України»</strong> в онлайн-форматі на <a href="maintenance.html" class="step-link" target="_blank" rel="noopener">сайті вступу</a> (тільки для тих, хто не має досвіду служби).</li>
         </ol>
         <p>Посилання для реєстрації та тестувань доступні на сайті вступу.</p>`
     },
@@ -296,7 +296,7 @@ const faqData = [
         question: "Як проходить військово-лікарська комісія (ВЛК) і де отримати направлення?",
         answer: `<p>Процедура проходження медичної комісії:</p>
         <ol>
-            <li>Після проходження всіх етапів вступу на <a href="https://sites.google.com/view/kvpzvi/" class="step-link" target="_blank" rel="noopener">сайті вступу</a> кафедра надає направлення на ВЛК;</li>
+            <li>Після проходження всіх етапів вступу на <a href="maintenance.html" class="step-link" target="_blank" rel="noopener">сайті вступу</a> кафедра надає направлення на ВЛК;</li>
             <li>З цим направленням зверніться до районного (міського) ТЦК та СП за місцем перебування на військовому обліку (якщо на військовому обліку не перебуваєте - ТЦК та СП за місцем проживання);</li>
             <li>Здайте обов'язкові аналізи, отримайте сертифікати від нарколога і психіатра;</li>
             <li>Пройдіть огляд у профільних лікарів ВЛК при ТЦК та СП;</li>
