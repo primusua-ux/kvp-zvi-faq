@@ -1,8 +1,10 @@
 /* =========================================
    Facts strip count-up animation (runs once on page load)
    ========================================= */
-function formatFactNumber(n) {
-    return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+// pad > 0 keeps leading zeros of a token like "000" (as in "45 000"), which a plain number would drop.
+function formatFactNumber(n, decimals = 0, pad = 0) {
+    const s = n.toFixed(decimals).replace(".", ",");
+    return pad ? s.padStart(pad, "0") : s.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 }
 
 function animateFacts() {
@@ -11,15 +13,21 @@ function animateFacts() {
         const final = valEl.dataset.final || valEl.textContent.trim();
         valEl.dataset.final = final;
 
-        const tokens = final.match(/\d+|\D+/g) || [];
+        // A number token may carry one decimal part with a comma ("4,5"), kept as a single token.
+        const tokens = final.match(/\d+(?:,\d+)?|\D+/g) || [];
         valEl.innerHTML = "";
         const parts = tokens.map(tok => {
             const isDigit = /\d/.test(tok);
+            const decimals = tok.includes(",") ? tok.split(",")[1].length : 0;
+            const value = isDigit ? parseFloat(tok.replace(",", ".")) : 0;
+            const pad = /^0\d/.test(tok) ? tok.length : 0;
             const span = document.createElement("span");
             span.className = isDigit ? "fv-num" : "fv-word";
-            span.textContent = isDigit ? formatFactNumber(0) : tok.replace(/^\s+/, " ");
+            span.textContent = isDigit ? formatFactNumber(0, decimals, pad) : tok.replace(/^\s+/, " ");
+            // Trailing space after a word (e.g. "~ " before a number) would collapse inside the inline-block.
+            if (!isDigit && /\S\s+$/.test(tok)) span.style.marginRight = "0.3em";
             valEl.appendChild(span);
-            return { span, tok, isDigit };
+            return { span, tok, isDigit, decimals, value, pad };
         });
 
         const duration = 750;
@@ -29,12 +37,12 @@ function animateFacts() {
             const t = Math.min(1, (now - start) / duration);
             const eased = 1 - Math.pow(1 - t, 3);
             parts.forEach(p => {
-                if (p.isDigit) p.span.textContent = formatFactNumber(Math.round(eased * parseInt(p.tok, 10)));
+                if (p.isDigit) p.span.textContent = formatFactNumber(eased * p.value, p.decimals, p.pad);
             });
             if (t < 1) {
                 requestAnimationFrame(frame);
             } else {
-                parts.forEach(p => { if (p.isDigit) p.span.textContent = formatFactNumber(parseInt(p.tok, 10)); });
+                parts.forEach(p => { if (p.isDigit) p.span.textContent = formatFactNumber(p.value, p.decimals, p.pad); });
                 tile.classList.add("fact-flash");
                 setTimeout(() => tile.classList.remove("fact-flash"), 450);
             }
@@ -55,14 +63,22 @@ function animateFacts() {
    Roadmap data & rendering
    ========================================= */
 const roadmapSteps = [
-    { title: "Зробіть фото документів", text: "Паспорт, довідка ІПН, довідка про реєстрацію місця проживання, військово-обліковий документ, диплом, власноруч написана заява." },
-    { title: "Вставте всі фото в один файл .docx", text: "Назва файлу: ПІБ_дата_народження.docx (наприклад, Коваленко_Степан_Петрович_12051985.docx)." },
+    { title: "Зробіть фото документів", items: [
+        "паспорт",
+        "довідка ІПН",
+        "довідка про реєстрацію місця проживання",
+        "військово-обліковий документ (за наявності)",
+        "Резерв+ (чоловікам обов'язково)",
+        "диплом",
+        "власноруч написана заява."
+    ] },
+    { title: "Вставте всі фото в один файл .docx", text: "Назва файлу: ПІБ_дата_народження.docx (наприклад, Коваленко_Степан_Петрович_12051985.docx). Цей файл знадобиться на наступному етапі: Реєстрації." },
     { title: "Реєстрація на сайті вступу", text: "Оберіть ВОС і прикріпіть створений файл.", link: { href: "https://sites.google.com/view/kvpzvi/", text: "сайт вступу" } },
-    { title: "Психологічне тестування", text: "Три методики онлайн на сайті інституту." },
-    { title: "Тест «Захист України»", text: "Тільки для тих, у кого немає досвіду служби." },
-    { title: "ВЛК за направленням", text: "Направлення на ВЛК прийде Новою поштою разом з контрактами.", link: { href: "https://drive.google.com/file/d/1z4TMANtCpA7KpyWs1m5AKpkHT5D6JGkQ/view?usp=sharing", text: "зразок заповнення контракту" } },
-    { title: "Контракти та повний пакет документів", text: "Заповніть 2 примірники контракту (<a href=\"https://drive.google.com/file/d/1z4TMANtCpA7KpyWs1m5AKpkHT5D6JGkQ/view?usp=sharing\" class=\"step-link\" target=\"_blank\" rel=\"noopener\">зразок</a>) й надішліть <a href=\"#checklist-title\" class=\"step-link\">повний перелік документів</a>." },
-    { title: "Зарахування та оплата", text: "Оплатіть <a href=\"#faq-10\" class=\"step-link\">вартість навчання</a> протягом двох тижнів після наказу про зарахування та укладання контракту." }
+    { title: "Психологічне тестування", text: "Три методики онлайн на <a href=\"https://sites.google.com/view/kvpzvi/\" class=\"step-link\" target=\"_blank\" rel=\"noopener\">сайті вступу</a>." },
+    { title: "Тест «Захист України»", text: "Тест онлайн на <a href=\"https://sites.google.com/view/kvpzvi/\" class=\"step-link\" target=\"_blank\" rel=\"noopener\">сайті вступу</a>. Тільки для тих, у кого немає досвіду служби." },
+    { title: "Пройти ВЛК у своєму ТЦК та СП за направленням інституту", text: "Направлення на ВЛК прийде Новою поштою разом з контрактами.", link: { href: "https://drive.google.com/file/d/1z4TMANtCpA7KpyWs1m5AKpkHT5D6JGkQ/view?usp=sharing", text: "зразок заповнення контракту" } },
+    { title: "Відправити в інститут повний пакет паперових документів", text: "Заповніть 2 примірники контракту (<a href=\"https://drive.google.com/file/d/1z4TMANtCpA7KpyWs1m5AKpkHT5D6JGkQ/view?usp=sharing\" class=\"step-link\" target=\"_blank\" rel=\"noopener\">зразок</a>) й надішліть <a href=\"#checklist-title\" class=\"step-link\">повний перелік документів</a>." },
+    { title: "Зарахування та оплата", text: "Оплатіть <a href=\"#faq-10\" class=\"step-link\">вартість навчання</a> протягом двох тижнів після повідомлення вам, що відбувся наказ про зарахування." }
 ];
 
 function renderRoadmap() {
@@ -73,11 +89,15 @@ function renderRoadmap() {
         const card = document.createElement("div");
         card.className = "roadmap-card";
         const linkHtml = step.link ? ` <a href="${step.link.href}" class="step-link" target="_blank" rel="noopener">${step.link.text}</a>` : "";
+        // A step may list items as bullets instead of a sentence (a <ul> can't live inside a <p>)
+        const bodyHtml = step.items
+            ? `<ul>${step.items.map(item => `<li>${item}</li>`).join("")}</ul>`
+            : `<p>${step.text}${linkHtml}</p>`;
         card.innerHTML = `
             <div class="roadmap-step">${i + 1}</div>
             <div class="roadmap-content">
                 <h3>${step.title}</h3>
-                <p>${step.text}${linkHtml}</p>
+                ${bodyHtml}
             </div>
         `;
         grid.appendChild(card);
@@ -150,10 +170,8 @@ const faqData = [
             <thead><tr><th>Код</th><th>Назва спеціальності</th></tr></thead>
             <tbody>
                 <tr><td><strong>063401</strong></td><td>Бойове застосування підрозділів БпАК тактичного класу</td></tr>
-                <tr><td><strong>093300</strong></td><td>Бойове застосування радіозв'язку спеціальної розвідки</td></tr>
                 <tr><td><strong>141000</strong></td><td>Бойове застосування з'єднань, в/ч і підрозділів, озброєних наземними засобами РЕБ</td></tr>
                 <tr><td><strong>300500</strong></td><td>Застосування військових частин і підрозділів технічного захисту інформації</td></tr>
-                <tr><td><strong>491100</strong></td><td>Експлуатація та ремонт засобів радіотехнічної розвідки</td></tr>
             </tbody>
         </table>`
     },
@@ -175,7 +193,7 @@ const faqData = [
         question: "Повний алгоритм дій для вступника",
         answer: `<p>Для вступу на навчання необхідно виконати такі кроки:</p>
         <ol>
-            <li>Зробіть <strong>фото документів</strong>: паспорта, довідки про присвоєння РНОКПП (ІПН), витягу з реєстру про реєстрацію місця проживання, військово-облікового документа, диплома про вищу освіту та <a href="https://drive.google.com/file/d/1Yym-JCw6i1rxdT6noPYb9gsBlGHCcDkY/view?usp=sharing" target="_blank" rel="noopener">заяви</a> на вступ, написаної від руки;</li>
+            <li>Зробіть <strong>фото документів</strong>: паспорта, довідки про присвоєння РНОКПП (ІПН), витягу з реєстру про реєстрацію місця проживання, військово-облікового документа (за наявності), Резерв+ (чоловікам обов'язково), диплома про вищу освіту та <a href="https://drive.google.com/file/d/1Yym-JCw6i1rxdT6noPYb9gsBlGHCcDkY/view?usp=sharing" target="_blank" rel="noopener">заяви</a> на вступ, написаної від руки;</li>
             <li>Створити <strong>електронний документ .docx</strong> з фотографіями всіх документів (паспорт, код, реєстрація, військово-обліковий документ, диплом, заява). Назва файлу - ПІБ_дата_народження.docx (наприклад, <code>Коваленко_Степан_Петрович_12051985.docx</code>);</li>
             <li>Пройти <strong>реєстрацію</strong> на сайті вступу, обрати ВОС і прикріпити файл;</li>
             <li>Пройти <strong>психологічне тестування</strong> (три методики);</li>
@@ -205,28 +223,28 @@ const faqData = [
         id: "faq-10",
         category: "payment",
         question: "Чи є навчання на військовій кафедрі безкоштовним (бюджет)?",
-        answer: `<p><strong>Ні.</strong> Навчання здійснюється на платній основі за контрактом. Вартість - <strong>44 800 грн за всю програму підготовки</strong>.</p>
+        answer: `<p><strong>Ні.</strong> Навчання здійснюється на платній основі за контрактом. Вартість - <strong>~ 45 000 грн за всю програму підготовки</strong>.</p>
         <p>Вартість покриває проживання, харчування, спорядження та медичне забезпечення під час навчального збору. Окремо вступник забезпечує лише власну польову форму одягу («піксель» ЗСУ), з якою необхідно прибути на збір.</p>`
     },
     {
         id: "faq-10b",
         category: "payment",
         question: "Коли і в які строки потрібно сплатити за навчання?",
-        answer: `<p>Оплата вноситься протягом <strong>двох тижнів</strong> після видання наказу начальника Військового інституту про зарахування та укладання контракту на навчання.</p>
+        answer: `<p>Оплата вноситься протягом <strong>двох тижнів</strong> після повідомлення вам, що відбувся наказ начальника Військового інституту про зарахування.</p>
         <p>Реквізити для оплати надає інститут разом із повідомленням про зарахування.</p>`
     },
     {
         id: "faq-9",
         category: "education",
         question: "Скільки триває навчання та в якій формі воно організоване?",
-        answer: `<p>Навчання за інтенсивним курсом триває <strong>5 місяців</strong> у змішаній формі (дистанційно + очно).</p>
+        answer: `<p>Навчання за інтенсивним курсом триває <strong>4,5 місяці</strong> у змішаній формі (дистанційно + очно).</p>
         <p>Точні етапи та формат кожного з них - у розділі «<a href="#timeline-section" class="step-link">Графік навчального процесу</a>» вище на цій сторінці.</p>`
     },
     {
         id: "faq-6",
         category: "documents",
         question: "До якого числа приймаються заяви та документи на вступ?",
-        answer: `<p>Набір триває, подання документів і тестування здійснюються онлайн. Реєстрація та проходження тестування - до <strong>10 вересня</strong>. Подання паперових документів - до <strong>15 вересня</strong>. Початок навчання - <strong>1 вересня</strong>.</p>
+        answer: `<p>Набір триває, первинне подання електронних копій документів і тестування здійснюються онлайн на <a href="https://sites.google.com/view/kvpzvi/" class="step-link" target="_blank" rel="noopener">сайті вступу</a>. Реєстрація та проходження тестування - до <strong>1 березня</strong>. Подання паперових документів - до <strong>15 березня</strong>. Початок навчання - <strong>1 березня</strong>.</p>
         <p>Рекомендуємо реєструватися та проходити тестування якомога раніше, щоб мати запас часу на всі наступні кроки вашого плану вступу.</p>`
     },
     {
@@ -241,8 +259,8 @@ const faqData = [
         question: "Як проходить конкурсний відбір і які тести потрібно скласти?",
         answer: `<p>Конкурсний відбір проводиться дистанційно (онлайн) і включає:</p>
         <ol>
-            <li><strong>Психологічне тестування</strong> на сайті інституту для визначення професійно-психологічної придатності до військової служби;</li>
-            <li><strong>Тест з предмета «Захист України»</strong> в онлайн-форматі (тільки для тих, хто не має досвіду служби).</li>
+            <li><strong>Психологічне тестування</strong> на <a href="https://sites.google.com/view/kvpzvi/" class="step-link" target="_blank" rel="noopener">сайті вступу</a> для визначення професійно-психологічної придатності до військової служби;</li>
+            <li><strong>Тест з предмета «Захист України»</strong> в онлайн-форматі на <a href="https://sites.google.com/view/kvpzvi/" class="step-link" target="_blank" rel="noopener">сайті вступу</a> (тільки для тих, хто не має досвіду служби).</li>
         </ol>
         <p>Посилання для реєстрації та тестувань доступні на сайті вступу.</p>`
     },
@@ -279,7 +297,7 @@ const faqData = [
         answer: `<p>Процедура проходження медичної комісії:</p>
         <ol>
             <li>Після проходження всіх етапів вступу на <a href="https://sites.google.com/view/kvpzvi/" class="step-link" target="_blank" rel="noopener">сайті вступу</a> кафедра надає направлення на ВЛК;</li>
-            <li>З цим направленням зверніться до районного (міського) ТЦК та СП за місцем перебування на військовому обліку або проживання;</li>
+            <li>З цим направленням зверніться до районного (міського) ТЦК та СП за місцем перебування на військовому обліку (якщо на військовому обліку не перебуваєте - ТЦК та СП за місцем проживання);</li>
             <li>Здайте обов'язкові аналізи, отримайте сертифікати від нарколога і психіатра;</li>
             <li>Пройдіть огляд у профільних лікарів ВЛК при ТЦК та СП;</li>
             <li>Отримайте остаточний висновок ВЛК: <strong>«Придатний до військової служби»</strong> або <strong>«Придатний до служби у військових частинах забезпечення, ТЦК та СП, ВНЗ, установах, організаціях, навчальних центрах»</strong>;</li>
@@ -291,7 +309,7 @@ const faqData = [
         id: "faq-8",
         category: "vlk",
         question: "Чи можна пройти ВЛК у приватній клініці?",
-        answer: `<p><strong>Ні, не можна.</strong> Придатність до військової служби або навчання на кафедрі визначається виключно військово-лікарськими комісіями при ТЦК та СП. ТЦК не затверджує результати приватних клінік, проте аналізи з приватних лабораторій можна пред'явити лікарям ВЛК.</p>`
+        answer: `<p><strong>Ні, не можна.</strong> Придатність до військової служби визначається виключно військово-лікарськими комісіями при ТЦК та СП. ТЦК не затверджує результати приватних клінік, проте аналізи з приватних лабораторій можна пред'явити лікарям ВЛК.</p>`
     },
     {
         id: "faq-8b",
@@ -318,7 +336,8 @@ const faqData = [
         id: "faq-contract-civilian",
         category: "payment",
         question: "Звідки взяти бланк контракту і як його подати?",
-        answer: `<p>Бланк контракту буде надіслано Вам Новою поштою разом із направленням на ВЛК. Контракт заповнюється у <strong>двох примірниках</strong> і надсилається в інститут Новою поштою разом із іншими документами, вказаними у вашому чек-листі на цьому сайті.</p>
+        answer: `<p>Бланки контракту буде надіслано Вам Новою поштою разом із направленням на ВЛК. Контракт заповнюється у <strong>двох примірниках</strong> і обидва примірники надсилаються в інститут Новою поштою разом із іншими документами, вказаними у вашому чек-листі на цьому сайті.</p>
+        <p>Після того як отриманий від вас контракт буде підписаний начальником інституту, ваш примірник буде вам наданий.</p>
         <p><a href="https://drive.google.com/file/d/1z4TMANtCpA7KpyWs1m5AKpkHT5D6JGkQ/view?usp=sharing" target="_blank" rel="noopener">Зразок заповнення контракту</a></p>`
     },
     {
@@ -326,8 +345,8 @@ const faqData = [
         category: "oath",
         question: "Що таке навчальний збір і коли він проводиться?",
         answer: `<p><strong>Навчальний збір</strong> - практичний завершальний етап навчання. Слухачі перебувають на казарменому чи табірному становищі, проходять вогневу підготовку з бойовими стрільбами на полігоні, вивчають техніку, відпрацьовують тактичні прийоми у польових умовах і готуються до випускних іспитів.</p>
-        <p>Учасники безкоштовно забезпечуються проживанням, триразовим харчуванням, медичним обслуговуванням, засобами індивідуального захисту, зброєю та технічним приладдям.</p>
-        <p><strong>Важливо:</strong> на збір Вас буде викликати Ваш воєнком своїм наказом (там де Ви перебуваєте на обліку). Відповідно до законодавства України, керівник підприємства (незалежно від форми власності) зобов'язаний відрядити Вас на цей збір і зберегти за Вами середню заробітну плату на період проведення збору. Необхідно прибути з власною сезонною польовою формою одягу («піксель» ЗСУ).</p>`
+        <p>Учасники забезпечуються проживанням, триразовим харчуванням, медичним обслуговуванням, засобами індивідуального захисту, зброєю та технічним приладдям.</p>
+        <p><strong>Важливо:</strong> на збір Вас буде викликати Ваш воєнком своїм наказом (там де Ви перебуваєте на обліку). Відповідно до законодавства України, керівник підприємства (незалежно від форми власності) зобов'язаний звільнити Вас від виконання робочих (службових) обов'язків на період збору і зберегти за Вами середню заробітну плату на період проведення збору. Необхідно прибути з власною сезонною польовою формою одягу («піксель» ЗСУ).</p>`
     },
     {
         id: "faq-14",

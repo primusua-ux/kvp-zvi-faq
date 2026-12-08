@@ -451,6 +451,7 @@ body {
 .roadmap-content-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
 .roadmap-content h3 { font-size: 16px; font-weight: 600; color: var(--color-text-bright); }
 .roadmap-content p { font-size: 13px; color: var(--color-text-muted); line-height: 1.5; }
+.roadmap-content ul { font-size: 13px; color: var(--color-text-muted); line-height: 1.5; padding-left: 18px; }
 
 /* Timeline Section */
 .timeline-section { padding: 40px 0 60px 0; position: relative; }
